@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>課程專題原型展示，內容僅供學生報告與模擬體驗使用，非官方平台。</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans">
+
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg flex flex-col">
+        
+        <!-- 頂部狀態列 -->
+        <header class="bg-emerald-600 text-white p-4 rounded-b-2xl shadow-md sticky top-0 z-10">
+            <div class="flex justify-between items-start gap-2">
+                <div class="flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span class="text-[11px] bg-emerald-800 px-2 py-0.5 rounded-full">
+                            <i class="fa-solid fa-qrcode mr-1"></i>QR 站點導覽
+                        </span>
+                        <span id="badge-count" class="text-[11px] bg-amber-400 text-emerald-950 font-bold px-2 py-0.5 rounded-full">
+                            已探索 1/5 鄉鎮
+                        </span>
+                        <!-- 在頂部狀態列 <header> 內，原有 badge 區塊下方加上這行 -->
+<p class="text-[10px] text-emerald-100/90 mt-1">
+    ※ 課程專題原型展示，內容僅供學生報告與模擬體驗使用，非官方平台。
+</p>
+                    </div>
+                    <select id="station-selector" onchange="changeStation()" class="w-full bg-emerald-700 text-white font-bold text-base rounded-xl px-2.5 py-1.5 border border-emerald-500 focus:outline-none">
+                        <option value="huwei">📍 GoStation 虎尾科大站（虎尾鎮）</option>
+                        <option value="douliu">📍 GoStation 斗六火車站（斗六市）</option>
+                        <option value="beigang">📍 GoStation 北港朝天宮站（北港鎮）</option>
+                        <option value="xiluo">📍 GoStation 西螺大橋站（西螺鎮）</option>
+                        <option value="gukeng">📍 GoStation 古坑綠色隧道站（古坑鄉）</option>
+                        <option value="more">➕ 其他雲林鄉鎮站點（擴充架構）</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-col items-end gap-1 shrink-0 mt-1">
+                    <div class="bg-white text-emerald-700 px-3 py-1.5 rounded-xl font-bold text-sm shadow flex items-center gap-1.5">
+                        <i class="fa-solid fa-coins text-yellow-500"></i>
+                        <span id="user-points">80</span> 點
+                    </div>
+                    <button onclick="resetAllData()" class="text-[10px] text-emerald-100 hover:text-white underline">
+                        重置紀錄
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 flex-1 space-y-6">
+
+            <!-- 1. AI 智慧探索與自選行程排程 -->
+            <section class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-emerald-900 text-sm">AI 智慧探索與自選行程排程</h2>
+                        <p id="station-tagline" class="text-xs text-emerald-700">青年與文青熱區，探索虎尾在地小吃與糖廠文化</p>
+                    </div>
+                </div>
+
+                <!-- 三種探索模式 -->
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="drawCandidates('food')" class="bg-white hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-300 py-2 px-2 rounded-xl text-xs font-bold transition shadow-sm flex flex-col items-center gap-1">
+                        <i class="fa-solid fa-utensils text-base"></i>
+                        探索美食
+                    </button>
+                    <button onclick="drawCandidates('spot')" class="bg-white hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-300 py-2 px-2 rounded-xl text-xs font-bold transition shadow-sm flex flex-col items-center gap-1">
+                        <i class="fa-solid fa-camera-retro text-base"></i>
+                        熱門景點
+                    </button>
+                    <button onclick="drawCandidates('pair')" class="bg-white hover:bg-emerald-600 hover:text-white text-emerald-800 border border-emerald-300 py-2 px-2 rounded-xl text-xs font-bold transition shadow-sm flex flex-col items-center justify-center gap-1">
+                        <div class="flex items-center justify-center gap-1 text-base">
+                            <i class="fa-solid fa-utensils"></i>
+                            <i class="fa-solid fa-camera-retro"></i>
+                        </div>
+                    吃喝玩樂配
+                </button>
+                </div>
+
+                <!-- 候選卡片區 -->
+                <div id="candidate-area" class="bg-white rounded-xl p-3 border border-emerald-100 shadow-inner">
+                    <p class="text-gray-400 text-center py-3 text-xs">👆 點選上方按鈕，AI 會抽出精選卡片讓你挑選或刪除！</p>
+                </div>
+
+                <!-- 已選行程清單 -->
+                <div class="bg-white rounded-xl p-3 border-2 border-emerald-400 shadow-sm">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="font-bold text-xs text-emerald-900 flex items-center gap-1">
+                            <i class="fa-solid fa-route text-emerald-600"></i> 我的已選行程清單 (<span id="selected-count">0</span>)
+                        </h3>
+                        <button onclick="clearItinerary()" class="text-[11px] text-gray-400 hover:text-rose-500">清空全部</button>
+                    </div>
+                    
+                    <div id="selected-list" class="space-y-1.5 mb-3">
+                        <p class="text-[11px] text-gray-400 text-center py-2">尚未加入任何地點，請從上方卡片按「＋ 加入」</p>
+                    </div>
+
+                    <button onclick="planCustomRoute()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> 規劃路線
+                    </button>
+
+                    <div id="final-route-box" class="hidden mt-3 pt-3 border-t border-dashed border-emerald-200 text-xs space-y-2"></div>
+                </div>
+            </section>
+
+            <!-- 2. 換電站車友留言板 -->
+            <section>
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="font-bold text-gray-800 text-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-comments text-emerald-600"></i> <span id="board-title">虎尾站 · 車友真實推薦</span>
+                    </h2>
+                    <span class="text-xs text-emerald-600 font-medium">優質評論 +20點</span>
+                </div>
+
+                <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 mb-4">
+                    <div class="flex gap-2 mb-2">
+                        <select id="comment-tag" class="text-xs border rounded-lg px-2 py-1 bg-white">
+                            <option value="美食推薦">🍜 美食推薦</option>
+                            <option value="私房景點">📸 私房景點</option>
+                            <option value="路況與換電">⚡ 路況與換電</option>
+                            <option value="真實避雷">💣 真實避雷</option>
+                        </select>
+                        <input id="comment-input" type="text" placeholder="分享具體店名、特色、避雷或換電提醒..." class="flex-1 text-xs border rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <button onclick="addComment()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2 rounded-lg transition">
+                        發布評論並讓 AI 審核賺點數
+                    </button>
+                </div>
+
+                <div id="comment-list" class="space-y-2.5"></div>
+            </section>
+
+            <!-- 3. 雲林在地好禮兌換區 & 我的票券夾 -->
+            <section class="pb-6 space-y-4">
+                <div>
+                    <h2 class="font-bold text-gray-800 text-sm mb-3 flex items-center gap-1.5">
+                        <i class="fa-solid fa-gift text-rose-500"></i> 雲林探索點數好禮兌換
+                    </h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="border border-gray-200 rounded-xl p-3 flex flex-col justify-between bg-white">
+                            <div>
+                                <span class="text-[10px] bg-purple-100 text-purple-700 px-2 py-0.5 rounded font-bold">數位特權</span>
+                                <h3 class="font-bold text-xs mt-1.5">定速巡航 7 日體驗券</h3>
+                                <p class="text-[11px] text-gray-500 mt-1">雲林長途騎乘神器，一鍵開通</p>
+                            </div>
+                            <button onclick="redeemGift(50, '定速巡航 7 日體驗券')" class="mt-3 w-full bg-gray-800 hover:bg-emerald-600 text-white text-xs py-1.5 rounded-lg font-bold transition">
+                                50 點兌換
+                            </button>
+                        </div>
+                        <div class="border border-gray-200 rounded-xl p-3 flex flex-col justify-between bg-white">
+                            <div>
+                                <span class="text-[10px] bg-amber-100 text-amber-700 px-2 py-0.5 rounded font-bold">雲林合作店家</span>
+                                <h3 class="font-bold text-xs mt-1.5">古坑咖啡 / 虎尾甜點券</h3>
+                                <p class="text-[11px] text-gray-500 mt-1">憑兌換碼至雲林合作商家使用</p>
+                            </div>
+                            <button onclick="redeemGift(100, '雲林合作商家兌換券')" class="mt-3 w-full bg-gray-800 hover:bg-emerald-600 text-white text-xs py-1.5 rounded-lg font-bold transition">
+                                100 點兌換
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 我的票券夾 -->
+                <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+                    <h3 class="font-bold text-xs text-amber-900 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-ticket text-amber-600"></i> 我的票券夾 (<span id="voucher-count">0</span>)
+                    </h3>
+                    <div id="voucher-list" class="space-y-2">
+                        <p class="text-[11px] text-gray-400 text-center py-1">尚未兌換任何票券，快去賺點數兌換吧！</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "go_explore_yunlin_v3";
+
+        const defaultStationsData = {
+            huwei: {
+                shortName: "虎尾站",
+                mapQuery: "GoStation 虎尾科技大學",
+                tagline: "青年與文青熱區，探索虎尾在地小吃與糖廠文化",
+                swapTip: "虎尾市區騎乘距離短，若後續要跨鄉鎮往西螺或北港，建議順路至「GoStation 虎尾林森站」補電。",
+                items: [
+                    { id: "hw1", type: "food", name: "大吉祥香豆腐（虎尾店）", rating: "4.5", dist: 0.5, desc: "虎科學生最愛，免費加麵冬粉＋紅茶喝到飽" },
+                    { id: "hw2", type: "food", name: "虎尾王家當歸鴨肉麵線", rating: "4.5", dist: 0.6, desc: "在地必吃老店，湯頭甘甜不燥熱" },
+                    { id: "hw3", type: "food", name: "溝埧好涼冰店（虎尾店）", rating: "4.4", dist: 1.2, desc: "推薦古早味雪泥三明治與桂圓冰" },
+                    { id: "hw4", type: "food", name: "碳烤鴨蛋糕", rating: "4.6", dist: 0.5, desc: "下午兩點出爐，外酥內軟銅板點心" },
+                    { id: "hw5", type: "food", name: "虎尾圓環排骨飯", rating: "4.3", dist: 0.7, desc: "份量十足的傳統便當老店" },
+                    { id: "hw6", type: "spot", name: "雲林布袋戲館 & 故事館", rating: "4.4", dist: 0.8, desc: "日式木造建築群，文青拍照首選" },
+                    { id: "hw7", type: "spot", name: "虎尾鐵橋 & 同心公園", rating: "4.5", dist: 1.5, desc: "百年糖鐵歷史景觀，傍晚夕陽超美" },
+                    { id: "hw8", type: "spot", name: "虎尾糖廠冰品部", rating: "4.4", dist: 1.1, desc: "吃枝仔冰看老火車頭" }
+                ],
+                comments: [
+                    { tag: "🍜 美食推薦", user: "虎科車友阿哲", time: "5 分鐘前", likes: 12, text: "虎科大學生最愛的大吉祥！可以免費加麵加冬粉，內用還有紅茶喝到飽" },
+                    { tag: "⚡ 路況與換電", user: "車友小陳", time: "25 分鐘前", likes: 87, text: "虎尾三寶一堆，打個雙黃燈就把路中央當停車場==" },                    
+                    { tag: "📸 私房景點", user: "雲林追風者", time: "2 小時前", likes: 9, text: "虎尾鐵橋傍晚夕陽拍愛車非常有感覺。" }
+                ]
+            },
+            douliu: {
+                shortName: "斗六站",
+                mapQuery: "斗六火車站",
+                tagline: "雲林縣治交通樞紐，串聯太平老街美食與往古坑山線入口",
+                swapTip: "膨鼠公園旁即有「GoStation 斗六大學路站」；若要繼續往古坑山上騎，務必在此站換滿電！",
+                items: [
+                    { id: "dl1", type: "food", name: "鑶勝豬排（斗六店）", rating: "4.6", dist: 0.8, desc: "肉質軟嫩多汁、外皮酥脆不油膩，車友一生推" },
+                    { id: "dl2", type: "food", name: "阿國獅魷魚嘴羹", rating: "4.3", dist: 0.7, desc: "斗六代表性特色小吃，口感脆彈" },
+                    { id: "dl3", type: "food", name: "長興圓仔冰", rating: "4.5", dist: 0.9, desc: "手工現煮燒麻糬與綜合圓仔冰" },
+                    { id: "dl4", type: "food", name: "鄧肉圓", rating: "4.4", dist: 0.8, desc: "太平老街排隊老店，皮Q醬香" },
+                    { id: "dl5", type: "spot", name: "雲中街文創聚落", rating: "4.4", dist: 0.85, desc: "日式舊警察宿舍群，適合喝下午茶" },
+                    { id: "dl6", type: "spot", name: "膨鼠森林公園", rating: "4.6", dist: 2.2, desc: "超大草皮與假日文創市集" },
+                    { id: "dl7", type: "spot", name: "斗六太平老街", rating: "4.3", dist: 0.75, desc: "巴洛克式立面建築與傳統小吃聚集地" }
+                ],
+                comments: [
+                    { tag: "🍜 美食推薦", user: "斗六美食家", time: "12 分鐘前", likes: 15, text: "鑶勝豬排肉超級軟嫩多汁，外皮炸得酥脆不油膩，一生推" },
+                    { tag: "🍜 美食推薦", user: "大食怪", time: "3 小時前", likes: 15, text: "李東記肉骨茶肉超級多，老闆很親切，快要結束營業了，快去吃！" },
+                    { tag: "⚡ 路況與換電", user: "斗六通勤族", time: "35 分鐘前", likes: 6, text: "火車站前站尖峰時段車較多，建議從後站繞去雲中街比較好騎！" },
+                    { tag: "🍜 美食推薦", user: "愛吃鬼阿豪", time: "3 小時前", likes: 8, text: "太平老街的鄧肉圓跟碗粿超推，下午很容易賣完要早點去。" }
+                ]
+            },
+            beigang: {
+                shortName: "北港站",
+                mapQuery: "北港朝天宮",
+                tagline: "海線信仰與傳統美食重鎮，體驗百年老街文化",
+                swapTip: "海線鄉鎮換電站間距較長，離開北港市區前建議先在「北港朝天宮站」或「元長中山站」補滿電量。",
+                items: [
+                    { id: "bg1", type: "food", name: "老受鴨肉飯", rating: "4.4", dist: 0.4, desc: "在地人激推的回鄉必吃鴨肉飯（注意避開隔壁無名地雷店）" },
+                    { id: "bg2", type: "food", name: "北港圓仔湯", rating: "4.5", dist: 0.45, desc: "70 年老字號現做手工脆圓" },
+                    { id: "bg3", type: "food", name: "廟邊假魚肚 & 麵線糊", rating: "4.3", dist: 0.35, desc: "北港人道地銅板早餐組合" },
+                    { id: "bg4", type: "food", name: "日興堂麻糬喜餅", rating: "4.5", dist: 0.4, desc: "老街伴手禮與現吃麻糬" },
+                    { id: "bg5", type: "spot", name: "北港朝天宮 & 中山路老街", rating: "4.8", dist: 0.35, desc: "國定古蹟參拜與傳統大餅伴手禮" },
+                    { id: "bg6", type: "spot", name: "北港女兒橋 & 天空之橋", rating: "4.3", dist: 1.1, desc: "造型前衛的工業風景觀橋梁" },
+                    { id: "bg7", type: "spot", name: "北港水道頭文化園區", rating: "4.4", dist: 1.3, desc: "歷史建築與綠意散步空間" }
+                ],
+                comments: [
+                    { tag: "💣 真實避雷", user: "老街吃貨團", time: "18 分鐘前", likes: 21, text: "老受鴨肉飯隔壁的無名店 👎，留友避雷" },
+                    { tag: "🍜 美食推薦", user: "海線騎士", time: "1 小時前", likes: 10, text: "北港梗粽冰超讚，口感Q彈，一定要去吃吃看" }
+                ]
+            },
+            xiluo: {
+                shortName: "西螺站",
+                mapQuery: "西螺大橋",
+                tagline: "濁水溪畔紅色大橋地標，品嚐百年醬油與米食文化",
+                swapTip: "若計畫騎過西螺大橋前往彰化溪州探索，過橋前建議先於「西螺中山站」換滿電池。",
+                items: [
+                    { id: "xl1", type: "food", name: "老邵小籠包", rating: "4.5", dist: 0.75, desc: "皮薄餡多，搭配料多實在酸辣湯超幸福" },
+                    { id: "xl2", type: "food", name: "琴連碗粿城", rating: "4.4", dist: 0.65, desc: "使用西螺米與純釀黑豆醬油製作" },
+                    { id: "xl3", type: "food", name: "西螺祖傳麻糬大王", rating: "4.3", dist: 0.8, desc: "Q 彈不黏牙的招牌沾粉片狀麻糬" },
+                    { id: "xl4", type: "spot", name: "西螺大橋 & 蝴蝶公園", rating: "4.6", dist: 0.5, desc: "經典紅色鋼鐵大橋，與愛車合影聖地" },
+                    { id: "xl5", type: "spot", name: "丸莊醬油觀光工廠", rating: "4.4", dist: 0.7, desc: "體驗百年傳統黑豆蔭油日曬缸場" },
+                    { id: "xl6", type: "spot", name: "西螺延平老街", rating: "4.3", dist: 0.6, desc: "感受老街牌樓與在地生活節奏" }
+                ],
+                comments: [
+                    { tag: "🍜 美食推薦", user: "西螺在地通", time: "20 分鐘前", likes: 14, text: "老邵小籠包皮薄餡多，搭配一碗料多實在的酸辣湯，人生一大享受" },
+                    { tag: "📸 私房景點", user: "環島車友K", time: "5 小時前", likes: 8, text: "清晨或黃昏在西螺大橋旁的大草原拍 Gogoro 超級好看，風很舒服！" }
+                ]
+            },
+            gukeng: {
+                shortName: "古坑站",
+                mapQuery: "古坑綠色隧道",
+                tagline: "雲林山線咖啡之鄉，享受綠色隧道林蔭與華山夜景",
+                swapTip: "⚠️ 華山路段為連續爬坡且山上無換電站，若行程包含華山，務必在「古坑綠色隧道站」換滿電再上山！下山記得開啟最強電能回充。",
+                items: [
+                    { id: "gk1", type: "food", name: "華山泡腳夜景景觀餐廳", rating: "4.6", dist: 7.5, desc: "邊泡腳邊吃宵夜看夜景，晚上超 Chill" },
+                    { id: "gk2", type: "food", name: "綠色隧道假日市集小吃", rating: "4.4", dist: 0.2, desc: "現烤蜂蜜雞蛋糕與鮮榨古坑柳丁汁" },
+                    { id: "gk3", type: "food", name: "古坑在地精品咖啡館", rating: "4.5", dist: 1.5, desc: "手沖台灣本土咖啡香氣濃郁" },
+                    { id: "gk4", type: "spot", name: "古坑綠色隧道 & 蜜蜂故事館", rating: "4.5", dist: 0.2, desc: "百年芒果樹林蔭大道，平緩好騎" },
+                    { id: "gk5", type: "spot", name: "華山小天梯與情人橋", rating: "4.4", dist: 8.2, desc: "山林吊橋健行，享受芬多精" }
+                ],
+                comments: [
+                    { tag: "📸 私房景點", user: "夜衝賞景王", time: "15 分鐘前", likes: 17, text: "晚上騎上華山找間景觀餐廳，邊泡腳邊吃宵夜、看夜景超 Chill，週末放鬆首選！" },
+                    { tag: "⚡ 路況與換電", user: "山道小飛俠", time: "40 分鐘前", likes: 11, text: "上華山夜景前一定要在綠色隧道這站換電！上次剩兩格硬衝差點在半山腰龜速。" }
+                ]
+            }
+        };
+
+        let appState = loadState();
+        let currentCandidates = [];
+        let selectedItinerary = [];
+        let currentMode = "food";
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        points: typeof parsed.points === "number" ? parsed.points : 80,
+                        visited: Array.isArray(parsed.visited) && parsed.visited.length ? parsed.visited : ["huwei"],
+                        vouchers: Array.isArray(parsed.vouchers) ? parsed.vouchers : [],
+                        stations: parsed.stations || JSON.parse(JSON.stringify(defaultStationsData))
+                    };
+                }
+            } catch (e) {}
+            return {
+                points: 80,
+                visited: ["huwei"],
+                vouchers: [],
+                stations: JSON.parse(JSON.stringify(defaultStationsData))
+            };
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+
+        function resetAllData() {
+            if (confirm("確定要清除所有點數、留言、票券與探索紀錄，恢復成初始狀態嗎？")) {
+                localStorage.removeItem(STORAGE_KEY);
+                appState = loadState();
+                selectedItinerary = [];
+                currentCandidates = [];
+                initApp("huwei");
+            }
+        }
+
+        function initApp(forceStation = null) {
+            const params = new URLSearchParams(window.location.search);
+            const urlStation = params.get("station");
+            let startStation = forceStation || urlStation || "huwei";
+
+            if (!appState.stations[startStation]) {
+                startStation = "huwei";
+            }
+
+            if (!appState.visited.includes(startStation)) {
+                appState.visited.push(startStation);
+                saveState();
+            }
+
+            document.getElementById("user-points").innerText = appState.points;
+            document.getElementById("station-selector").value = startStation;
+
+            applyStationView(startStation);
+            renderVouchers();
+        }
+
+        function changeStation() {
+            const selector = document.getElementById("station-selector");
+            const selected = selector.value;
+
+            if (selected === "more") {
+                alert("💡 架構擴充說明：\n\n本系統支援網址參數與站點資料庫擴充，全雲林換電站皆可共用同一套前端網頁，只需新增站點資料與對應 QR Code 即可擴充！\n\nAI量能不足了啦 不要逼我🥹");
+                selector.value = currentStation;
+                return;
+            }
+
+            if (!appState.visited.includes(selected)) {
+                appState.visited.push(selected);
+                saveState();
+            }
+
+            const baseUrl = window.location.href.split("?")[0];
+            window.history.replaceState({}, "", `${baseUrl}?station=${selected}`);
+
+            selectedItinerary = [];
+            currentCandidates = [];
+            applyStationView(selected);
+        }
+
+        function applyStationView(stationKey) {
+            currentStation = stationKey;
+            const data = appState.stations[currentStation];
+
+            const badge = document.getElementById("badge-count");
+            if (appState.visited.length >= 5) {
+                badge.innerText = "🏆 雲林 5 大區制霸！";
+                badge.classList.replace("bg-amber-400", "bg-yellow-300");
+            } else {
+                badge.classList.replace("bg-yellow-300", "bg-amber-400");
+                badge.innerText = `已探索 ${appState.visited.length}/5 鄉鎮`;
+            }
+
+            document.getElementById("station-tagline").innerText = data.tagline;
+            document.getElementById("board-title").innerText = `${data.shortName} · 車友真實推薦`;
+            document.getElementById("candidate-area").innerHTML = `<p class="text-gray-400 text-center py-3 text-xs">👆 目前在 <strong>${data.shortName}</strong>，點選上方按鈕挑選！</p>`;
+            document.getElementById("final-route-box").classList.add("hidden");
+
+            renderSelectedList();
+            renderComments();
+        }
+
+        function pickRandomThree(list) {
+            const copy = [...list];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy.slice(0, 3);
+        }
+
+        function drawCandidates(mode) {
+            currentMode = mode;
+            const available = appState.stations[currentStation].items.filter(
+                item => !selectedItinerary.some(s => s.id === item.id)
+            );
+
+            if (mode === "food") {
+                currentCandidates = pickRandomThree(available.filter(i => i.type === "food"));
+            } else if (mode === "spot") {
+                currentCandidates = pickRandomThree(available.filter(i => i.type === "spot"));
+            } else {
+                const foods = available.filter(i => i.type === "food");
+                const spots = available.filter(i => i.type === "spot");
+                const pickedFood = foods[Math.floor(Math.random() * foods.length)];
+                const pickedSpot = spots[Math.floor(Math.random() * spots.length)];
+                const rest = available.filter(i => i.id !== pickedFood?.id && i.id !== pickedSpot?.id);
+                const pickedExtra = rest[Math.floor(Math.random() * rest.length)];
+                currentCandidates = [pickedFood, pickedSpot, pickedExtra].filter(Boolean);
+            }
+
+            renderCandidates();
+        }
+
+        function renderCandidates() {
+            const box = document.getElementById("candidate-area");
+            if (currentCandidates.length === 0) {
+                box.innerHTML = `<p class="text-gray-400 text-center py-3 text-xs">本系統已竭盡所能貢獻所有腦中的景點了，求放過🙇🏻🙇🏻‍♀️</p>`;
+                return;
+            }
+
+            box.innerHTML = `
+                <div class="text-[11px] text-emerald-700 font-bold mb-2 flex justify-between items-center">
+                    <span>AI 精選卡片（挑要的、刪不要的）：</span>
+                    <button onclick="drawCandidates('${currentMode}')" class="text-emerald-700 hover:underline font-bold">
+                        <i class="fa-solid fa-rotate"></i> 換一批
+                    </button>
+                </div>
+                <div class="space-y-2">
+                    ${currentCandidates.map((item, idx) => {
+                        const badge = item.type === "food"
+                            ? '<span class="bg-orange-100 text-orange-700 px-1.5 py-0.5 rounded text-[10px] font-bold">🍜 美食</span>'
+                            : '<span class="bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded text-[10px] font-bold">📸 景點</span>';
+                        return `
+                        <div class="border border-gray-200 rounded-lg p-2.5 bg-gray-50 flex justify-between items-center gap-2">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-1.5">
+                                    ${badge}
+                                    <span class="font-bold text-xs text-gray-800">${item.name}</span>
+                                </div>
+                                <p class="text-[11px] text-gray-500 mt-0.5">⭐${item.rating} · 距站點 ${item.dist}km ｜ ${item.desc}</p>
+                            </div>
+                            <div class="flex flex-col gap-1 shrink-0">
+                                <button onclick="addToItinerary('${item.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-2.5 py-1 rounded transition">
+                                    ＋ 加入
+                                </button>
+                                <button onclick="dismissCandidate(${idx})" class="bg-white hover:bg-rose-50 text-gray-400 hover:text-rose-500 border border-gray-200 text-[11px] px-2.5 py-0.5 rounded transition">
+                                    ✕ 不要
+                                </button>
+                            </div>
+                        </div>`;
+                    }).join("")}
+                </div>
+            `;
+        }
+
+        function dismissCandidate(index) {
+            currentCandidates.splice(index, 1);
+            renderCandidates();
+        }
+
+        // 加入行程後，直接從候選欄移除，不再留在選項欄
+        function addToItinerary(itemId) {
+            const item = appState.stations[currentStation].items.find(i => i.id === itemId);
+            if (item && !selectedItinerary.some(s => s.id === itemId)) {
+                selectedItinerary.push(item);
+                currentCandidates = currentCandidates.filter(c => c.id !== itemId);
+                renderCandidates();
+                renderSelectedList();
+                document.getElementById("final-route-box").classList.add("hidden");
+            }
+        }
+
+        function removeFromItinerary(index) {
+            selectedItinerary.splice(index, 1);
+            renderSelectedList();
+            document.getElementById("final-route-box").classList.add("hidden");
+        }
+
+        function clearItinerary() {
+            selectedItinerary = [];
+            renderSelectedList();
+            document.getElementById("final-route-box").classList.add("hidden");
+        }
+
+        function renderSelectedList() {
+            const list = document.getElementById("selected-list");
+            document.getElementById("selected-count").innerText = selectedItinerary.length;
+
+            if (selectedItinerary.length === 0) {
+                list.innerHTML = `<p class="text-[11px] text-gray-400 text-center py-2">尚未加入任何地點，請從上方卡片按「＋ 加入」</p>`;
+                return;
+            }
+
+            list.innerHTML = selectedItinerary.map((item, idx) => `
+                <div class="flex justify-between items-center bg-emerald-50 px-2.5 py-1.5 rounded-lg text-xs border border-emerald-200">
+                    <span class="font-medium text-emerald-900">
+                        <strong class="text-emerald-600">${idx + 1}.</strong> ${item.name} <span class="text-[10px] text-gray-500">(${item.dist}km)</span>
+                    </span>
+                    <button onclick="removeFromItinerary(${idx})" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold px-1">
+                        移除
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        function planCustomRoute() {
+            if (selectedItinerary.length === 0) {
+                alert("請先從上方卡片挑選至少 1 個有興趣的地點加入清單喔！");
+                return;
+            }
+
+            const sorted = [...selectedItinerary].sort((a, b) => a.dist - b.dist);
+            const totalEstKm = parseFloat((sorted[sorted.length - 1].dist * 2.3).toFixed(1));
+            const stationData = appState.stations[currentStation];
+
+            const routeSteps = sorted.map((item, i) => `
+                <div class="flex items-start gap-1.5">
+                    <span class="bg-emerald-600 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] shrink-0 mt-0.5">${i + 1}</span>
+                    <span>前往 <strong>${item.name}</strong>（距起點 ${item.dist} km）</span>
+                </div>
+            `).join("");
+
+            const origin = encodeURIComponent(stationData.mapQuery + " 雲林");
+            const destination = encodeURIComponent(sorted[sorted.length - 1].name + " 雲林");
+            const waypoints = sorted.slice(0, -1).map(w => encodeURIComponent(w.name + " 雲林")).join("|");
+            const gmapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${waypoints ? `&waypoints=${waypoints}` : ""}&travelmode=two_wheeler`;
+
+            const box = document.getElementById("final-route-box");
+            box.classList.remove("hidden");
+            box.innerHTML = `
+                <div class="font-bold text-emerald-800">🗺️ AI 順路排程（預估總騎乘約 ${totalEstKm} km）：</div>
+                <div class="space-y-1 text-gray-700 pl-1">
+                    <div class="text-[11px] text-gray-500">🚩 起點：GoStation ${stationData.shortName}</div>
+                    ${routeSteps}
+                </div>
+                <div class="bg-amber-50 border border-amber-200 text-amber-900 p-2 rounded-lg text-[11px]">
+                    <i class="fa-solid fa-bolt text-amber-500"></i> <strong>換電站提醒：</strong>${stationData.swapTip}
+                </div>
+                <a href="${gmapsUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 rounded-lg transition shadow flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-location-arrow"></i> 一鍵開啟 Google Maps 機車導航
+                </a>
+            `;
+        }
+
+        function renderComments() {
+            const list = document.getElementById("comment-list");
+            const comments = appState.stations[currentStation].comments;
+            list.innerHTML = comments.map((c, index) => `
+                <div class="${c.isNew ? "bg-emerald-50 border-emerald-200" : "bg-white border-gray-100"} p-3 rounded-xl border shadow-sm">
+                    <div class="flex justify-between items-center text-xs mb-1">
+                        <span class="font-bold text-emerald-700">${c.tag} · ${c.user}</span>
+                        <div class="flex items-center gap-2">
+                            <span class="text-gray-400 text-[11px]">${c.time}</span>
+                            ${c.isNew ? `<button onclick="deleteComment(${index}, ${c.earnedPoints || 0})" class="text-rose-500 hover:underline font-bold">刪除</button>` : ""}
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-700">${c.text}</p>
+                    <div class="mt-2 flex justify-end">
+                        <button onclick="likeComment(${index})" class="text-[11px] bg-gray-100 hover:bg-emerald-100 text-gray-700 hover:text-emerald-800 px-2.5 py-0.5 rounded-full transition flex items-center gap-1">
+                            <i class="fa-regular fa-thumbs-up"></i> 有用 / 推一個 (<span>${c.likes || 0}</span>)
+                        </button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function likeComment(index) {
+            const target = appState.stations[currentStation].comments[index];
+            target.likes = (target.likes || 0) + 1;
+            saveState();
+            renderComments();
+        }
+
+        function addComment() {
+            const tag = document.getElementById("comment-tag").value;
+            const input = document.getElementById("comment-input");
+            const text = input.value.trim();
+
+            if (!text) {
+                alert("請輸入評論內容喔！");
+                return;
+            }
+
+            const vagueWords = ["真好", "很好", "不錯", "推推", "推", "讚", "好棒", "棒", "不錯喔", "還不錯", "可以", "ok"];
+            const isOnlyVague = vagueWords.includes(text) || text.length < 8;
+
+            const detailKeywords = [
+                "店", "攤", "館", "橋", "公園", "老街", "吃", "喝", "麵", "飯", "冰", "咖啡", "甜", "辣", "鹹",
+                "元", "塊", "分", "小時", "公里", "站", "電", "路", "巷", "街", "停", "開", "晚", "早", "下午",
+                "拍照", "夕陽", "景", "推", "必點", "避開", "注意", "火鍋", "泡腳", "夜景", "避雷", "加量", "紅茶", "小籠包", "豬排", "Chill", "一生推"
+            ];
+            const detailCount = detailKeywords.filter(word => text.includes(word)).length;
+
+            if (isOnlyVague || (text.length < 15 && detailCount === 0)) {
+                alert("⚠️ AI 品質審核未通過（內容較空泛）\n\n「" + text + "」缺少具體資訊喔！建議補充：店名、推薦品項/特色、避雷提醒或換電資訊，才算有建設性的評論喔！");
+                return;
+            }
+
+            const earnedPoints = (text.length >= 15 && detailCount >= 2) ? 20 : 10;
+
+            appState.stations[currentStation].comments.unshift({
+                tag: tag,
+                user: "我 (已認證車友)",
+                time: `剛剛 · ✓ AI 審核 (+${earnedPoints}點)`,
+                text: text,
+                likes: 1,
+                isNew: true,
+                earnedPoints: earnedPoints
+            });
+
+            appState.points += earnedPoints;
+            document.getElementById("user-points").innerText = appState.points;
+            saveState();
+
+            renderComments();
+            input.value = "";
+
+            if (earnedPoints === 20) {
+                alert(`🎉 AI 判定為「高價值建設性評論」！\n已為「${appState.stations[currentStation].shortName}」車友提供實用資訊，獲得 +20 點！`);
+            } else {
+                alert(`👍 AI 審核通過！獲得 +10 點。`);
+            }
+        }
+
+        function deleteComment(index, deductedPoints) {
+            if (confirm(`確定要刪除這則評論嗎？（系統將會扣回當初獲得的 ${deductedPoints} 點喔！）`)) {
+                appState.stations[currentStation].comments.splice(index, 1);
+                appState.points = Math.max(0, appState.points - deductedPoints);
+                document.getElementById("user-points").innerText = appState.points;
+                saveState();
+                renderComments();
+            }
+        }
+
+        function redeemGift(cost, giftName) {
+            if (appState.points >= cost) {
+                appState.points -= cost;
+                document.getElementById("user-points").innerText = appState.points;
+
+                const code = "YN-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+                appState.vouchers.unshift({
+                    name: giftName,
+                    code: code
+                });
+                saveState();
+                renderVouchers();
+                alert(`🎁 兌換成功！「${giftName}」已存入下方的「我的票券夾」囉！`);
+            } else {
+                alert(`😅 點數不足喔！還差 ${cost - appState.points} 點，快去留言分享賺點數吧！`);
+            }
+        }
+
+        function renderVouchers() {
+            const list = document.getElementById("voucher-list");
+            document.getElementById("voucher-count").innerText = appState.vouchers.length;
+
+            if (appState.vouchers.length === 0) {
+                list.innerHTML = `<p class="text-[11px] text-gray-400 text-center py-1">尚未兌換任何票券，快去賺點數兌換吧！</p>`;
+                return;
+            }
+
+            list.innerHTML = appState.vouchers.map(v => `
+                <div class="bg-white border border-amber-200 rounded-lg p-2.5 flex justify-between items-center text-xs">
+                    <div>
+                        <div class="font-bold text-gray-800">${v.name}</div>
+                        <div class="text-[10px] text-gray-400">序號：${v.code}</div>
+                    </div>
+                    <button onclick="openFakeQr('${v.name}', '${v.code}')" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-2.5 py-1 rounded text-[11px] transition">
+                        <i class="fa-solid fa-qrcode"></i> 核銷碼
+                    </button>
+                </div>
+            `).join("");
+        }
+
+        // 惡趣味核銷碼彩蛋
+        function openFakeQr(giftName, code) {
+            alert(
+                `🎟️ 【${giftName}】核銷碼：${code}\n\n` +
+                `🚧 核銷系統目前尚未建置完成！🚧\n` +
+                `施主，要斗內嗎？🙏💸`
+            );
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
